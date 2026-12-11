@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>數字猜成語 簡報遊戲</title>
+<meta name="claude:search" content="A 16:9 classroom presentation game where each slide shows numbers or a short equation and players guess the Chinese idiom it stands for. The presenter moves between 50 questions with arrow keys, runs a countdown timer, reveals a hint and then the answer shown in Chinese writing-grid tiles. Clean white slide with a red accent, works full screen like a quiz show or PowerPoint game.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm classroom quiz, clean and airy
+   IDEA: a 田字格 writing sheet meeting a stopwatch
+   PICTURE: the 16:9 slide itself, answers land in 田字格 tiles
+   COLOUR/TYPE: white slide, navy ink, 朱紅 accent; Lexend digits, Noto Sans TC, LXGW WenKai answers
+   LAYOUT: slide on top, presenter controls below */
+:root{color-scheme:light dark;--bg:light-dark(#eceef2,#0b0e13);--st:light-dark(#ffffff,#161a22);--ink:light-dark(#1c2333,#eef1f6);--mut:light-dark(#7b8496,#8f98aa);--line:light-dark(#e2e5eb,#2b313d);--acc:light-dark(#d63c28,#ff6b55);--hl:light-dark(#fff2cc,#3b3320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{display:flex;flex-direction:column;align-items:center;padding:16px max(3vw,10px) 0}
+.stage{position:relative;width:min(100%,max(340px,calc((100vh - 220px)*16/9)));width:min(100%,max(340px,calc((100svh - 220px)*16/9)));aspect-ratio:16/9;background:var(--st);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 14px 40px -14px rgba(20,30,50,.25);container-type:size;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.wrap.pseudo{position:fixed;inset:0;z-index:20;padding:0;background:var(--st);justify-content:center}
+.wrap:fullscreen{padding:0;background:var(--st);justify-content:center}
+.wrap:-webkit-full-screen{padding:0;background:var(--st);justify-content:center;width:100%;height:100%}
+.wrap.pseudo .stage{width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));border-radius:0;box-shadow:none}
+.wrap:fullscreen .stage{width:min(100vw,calc(100vh*16/9));border-radius:0;box-shadow:none}
+.wrap:-webkit-full-screen .stage{width:min(100vw,calc(100vh*16/9));border-radius:0;box-shadow:none}
+.fsx{display:none;position:fixed;right:12px;bottom:12px;z-index:3;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:var(--st);color:var(--ink);font-size:15px;cursor:pointer;opacity:.45;touch-action:manipulation}
+.fsx:hover,.fsx:focus-visible{opacity:1}
+.wrap.pseudo .fsx{display:block}.wrap:fullscreen .fsx{display:block}
+.rot{display:none;margin:14px 16px 0;font-size:14px;color:var(--mut);text-align:center}
+@media (orientation:portrait) and (max-width:700px){.wrap.pseudo .rot{display:block}}
+.sbar{display:flex;align-items:center;justify-content:space-between;padding:2.4cqw 3.2cqw 0;min-height:11cqw}
+.qno{display:flex;align-items:baseline;gap:.5cqw;font-size:2.3cqw;font-weight:700}
+.qno b{font:700 4.2cqw/1 Lexend,sans-serif;color:var(--acc)}
+.qno small{font:500 1.8cqw Lexend,sans-serif;color:var(--mut);margin-left:.6cqw}
+.tag{position:absolute;left:50%;top:3.6cqw;transform:translateX(-50%);font-size:1.7cqw;color:var(--mut);letter-spacing:.2em}
+.timer{position:relative;width:8.6cqw;height:8.6cqw}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:7}
+.trk{stroke:var(--line)}
+.arc{stroke:var(--ink);stroke-linecap:round;transition:stroke .3s}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font:700 3.3cqw/1 Lexend,sans-serif;font-variant-numeric:tabular-nums}
+.warn .arc,.over .arc{stroke:var(--acc)}.warn .timer b,.over .timer b{color:var(--acc)}
+.over .timer{animation:shake .5s}
+@keyframes shake{25%{transform:rotate(-8deg)}50%{transform:rotate(7deg)}75%{transform:rotate(-4deg)}}
+.notimer .timer{visibility:hidden}
+.body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqw;padding:0 4cqw 2cqw;text-align:center}
+.q{font-family:Lexend,"Noto Sans TC",sans-serif;font-weight:600;font-size:var(--qs);line-height:1.15;max-width:92cqw;text-wrap:balance;letter-spacing:.02em;transition:font-size .35s}
+.showA .q{font-size:calc(var(--qs)*.5)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.72em;line-height:1.08;margin:0 .12em}
+.fr i{font-style:normal;padding:0 .18em}.fr i+i{border-top:.07em solid currentColor}
+.q sup{font-size:.5em}
+.hint{touch-action:manipulation;font-size:2.2cqw;padding:1cqw 2.6cqw;border-radius:99px;border:2px dashed var(--line);background:none;color:var(--mut);cursor:pointer}
+.hint.on{border-color:transparent;background:var(--hl);color:var(--ink)}
+.hint.on b{color:var(--acc);margin-right:1cqw}
+.ans{display:flex;gap:1.1cqw;align-items:center;justify-content:center}
+.ans:empty{display:none}
+.tl{--t:min(10.5cqw,calc(82cqw / var(--n)));width:var(--t);height:var(--t);position:relative;display:grid;place-items:center;border:.28cqw solid var(--acc);font:700 calc(var(--t)*.72)/1 "LXGW WenKai TC","Noto Sans TC",serif;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*70ms)}
+.tl::before,.tl::after{content:"";position:absolute;inset:0;margin:auto;border:0 dashed color-mix(in srgb,var(--acc) 40%,transparent)}
+.tl::before{width:0;border-left-width:1px}.tl::after{height:0;border-top-width:1px}
+.tl span{position:relative}
+.pu{font:700 calc(min(10.5cqw,calc(82cqw / var(--n)))*.6) "LXGW WenKai TC",serif;color:var(--mut)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.sub{margin:0;font-size:2.8cqw;font-weight:500}
+.go{margin:0;font-size:1.9cqw;color:var(--mut)}
+.keys{position:absolute;bottom:2.6cqw;left:0;right:0;font-size:1.4cqw;color:var(--mut)}
+.prog{height:.6cqw;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.nz{touch-action:manipulation;position:absolute;top:12cqw;bottom:1.5cqw;width:13cqw;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8cqw;color:var(--ink);opacity:0;transition:opacity .25s}
+.nz.l{left:0}.nz.r{right:0}
+.nz:hover,.nz:focus-visible{opacity:1}
+.nz span{width:6.4cqw;height:6.4cqw;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--st) 80%,transparent);border:1px solid var(--line);box-shadow:0 4px 18px -6px rgba(20,30,50,.3)}
+.nz svg{width:2.8cqw;height:2.8cqw;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.nz em{font-style:normal;font-size:1.5cqw;color:var(--mut);background:var(--st);padding:.2cqw .8cqw;border-radius:99px}
+.nz:disabled{visibility:hidden}
+@media (hover:none){.nz{opacity:.55}}
+</style>
+<div class="wrap" id="wrap">
+  <div class="stage notimer" id="stage">
+    <header class="sbar">
+      <div class="qno" id="qno"></div>
+      <div class="tag">數字猜成語</div>
+      <div class="timer"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="arc" id="arc" cx="50" cy="50" r="44"/></svg><b id="tsec"></b></div>
+    </header>
+    <main class="body" id="body"></main>
+    <footer class="prog"><i id="bar"></i></footer>
+    <button class="nz l" id="zPrev" aria-label="上一步"><span><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span><em id="zPrevT"></em></button>
+    <button class="nz r" id="zNext" aria-label="下一步"><span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span><em id="zNextT"></em></button>
+  </div>
+  <p class="rot">把手機橫放，畫面會更大</p>
+  <button class="fsx" id="fsx">離開全螢幕</button>
+</div>
+
+<style>
+.ctl{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr;gap:10px;width:min(760px,100%);margin:0 auto;padding:16px max(3vw,10px) 8px}
+.ctl button,.sbtn{min-height:52px;padding:0 14px;border:1px solid var(--line);background:var(--st);border-radius:12px;cursor:pointer;font-size:17px;font-weight:500}
+.ctl button:hover,.sbtn:hover{border-color:var(--mut)}
+.ctl button:disabled,.sbtn:disabled{opacity:.4;cursor:default}
+.ctl .pri{background:var(--ink);color:var(--st);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.set{width:min(760px,calc(100% - 2*max(3vw,10px)));margin:6px auto 32px;background:var(--st);border:1px solid var(--line);border-radius:12px}
+.set summary{min-height:48px;display:flex;align-items:center;padding:0 18px;cursor:pointer;font-weight:700;list-style:none}
+.set summary::after{content:"＋";margin-left:auto;color:var(--mut)}.set[open] summary::after{content:"－"}
+.set summary::-webkit-details-marker{display:none}
+.sin{padding:4px 18px 18px;display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.row h3{margin:0;width:4.5em;font-size:14px;color:var(--mut);font-weight:500}
+.sbtn{min-height:44px;font-size:15px}
+.row label{display:flex;align-items:center;gap:6px;min-height:40px;cursor:pointer;font-size:15px}
+.row select{font-size:16px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--st)}
+.row input{width:18px;height:18px;accent-color:var(--acc)}
+.help{font-size:13px;color:var(--mut);margin:0}
+.grid{position:fixed;inset:0;background:rgba(10,14,20,.55);display:none;place-items:center;padding:16px;z-index:9}
+.grid.on{display:grid}
+.gcard{background:var(--st);border-radius:14px;width:min(860px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
+.ghead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.ghead h2{margin:0;font-size:19px;margin-right:auto}
+.ghead label{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;min-height:40px}
+.ghead input{width:18px;height:18px;accent-color:var(--acc)}
+.x{min-height:40px;padding:0 14px;border:1px solid var(--line);background:none;border-radius:8px;cursor:pointer;font-size:15px}
+.glist{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-items:stretch;gap:10px}
+.gi{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);background:var(--st);border-radius:12px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+.gi:hover{border-color:var(--mut)}
+.gi.cur{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.gn{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--acc);font:700 14px/1 Lexend,sans-serif}
+.gi.cur .gn{background:var(--acc);color:#fff}
+.gb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:4px}
+.gq{display:block;max-width:100%;font:600 17px/1.5 Lexend,"Noto Sans TC",sans-serif;overflow-wrap:anywhere}
+.gq .fr{font-size:.78em;line-height:1.15}
+.ga{display:none;font:700 16px/1.3 "LXGW WenKai TC","Noto Sans TC",serif;background:var(--hl);color:var(--ink);padding:3px 12px;border-radius:99px;max-width:100%}
+.showAll .ga{display:inline-block}
+.ctl button,.sbtn,.x,.credit a,summary{touch-action:manipulation}
+@media(max-width:600px){.ctl{grid-template-columns:1fr 1fr}.row h3{width:100%}.grid{padding:0}.gcard{width:100%;height:100%;max-height:none;border-radius:0}.glist{grid-template-columns:minmax(0,1fr)}}
+@media(hover:none){.help{display:none}}
+</style>
+<nav class="ctl" aria-label="主要操作">
+  <button id="bPrev">‹ 上一題</button>
+  <button id="bHint">提示</button>
+  <button id="bAns" class="pri">看答案</button>
+  <button id="bNext">下一題 ›</button>
+</nav>
+<details class="set" id="set" open>
+  <summary>設定</summary>
+  <div class="sin">
+    <div class="row"><h3>計時</h3>
+      <button class="sbtn" id="bPlay">開始計時</button>
+      <button class="sbtn" id="bReset">重新計時</button>
+      <label>每題秒數 <select id="oSec"><option value="0">不計時</option><option>10</option><option>15</option><option>20</option><option>30</option><option>45</option><option>60</option></select></label>
+    </div>
+    <div class="row"><h3>畫面</h3>
+      <button class="sbtn" id="bGrid">題目列表</button>
+      <button class="sbtn" id="bFs">全螢幕</button>
+    </div>
+    <div class="row"><h3>自動</h3>
+      <label><input type="checkbox" id="oAuto"> 換題自動開始計時</label>
+      <label><input type="checkbox" id="oHalf"> 剩一半時間自動出提示</label>
+      <label><input type="checkbox" id="oAns"> 時間到自動揭曉答案</label>
+      <label><input type="checkbox" id="oSnd"> 音效</label>
+    </div>
+    <p class="help" id="help">鍵盤：← → 換題（簡報筆也可用）　空白鍵 計時／暫停　H 提示　Enter 答案　R 重新計時　F 全螢幕　G 題目列表</p>
+  </div>
+</details>
+
+<style>
+.credit{text-align:center;font-size:14px;color:var(--mut);padding:0 16px 32px;margin:0}
+.credit a{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:4px;display:inline-block;padding:10px 4px}
+.credit a:hover{color:var(--acc)}
+</style>
+<p class="credit">設計：<a href="https://www.facebook.com/mpotkevin" target="_blank" rel="noopener">鄭凱文 職能治療師</a></p>
+
+<div class="grid" id="grid" role="dialog" aria-label="題目列表"><div class="gcard" id="gcard">
+  <div class="ghead"><h2>題目列表</h2><label><input type="checkbox" id="gShow"> 顯示答案</label><button class="x" id="gClose">關閉</button></div>
+  <div class="glist" id="gnums"></div>
+</div></div>
+
+<script>
+{
+const D=[
+["1、2、4、6、7、8、9、10","隔三差五","從 1 數到 10，少了哪兩個數字？"],
+["1 = 365","度日如年","一天，卻像一年那麼長"],
+["1、3、5、7、9","天下無雙","全是單數，找不到「雙」數"],
+["1、2、5、6、7、8、9","丟三落四","哪兩個數字不見了？"],
+["1 + 2 + 3","接二連三","數字一個接著一個加上去"],
+["333555","三五成群","三和五一群一群聚在一起"],
+["5、10","一五一十","一個五、一個十"],
+["{7|8}","七上八下","看看 7 和 8，誰在上、誰在下"],
+["3.5","不三不四","不是 3，也不是 4"],
+["3322","三三兩兩","把數字一個一個唸出來"],
+["0、2、4、6、8、10","無獨有偶","全是偶數，沒有單數"],
+["{1|100}","百里挑一","一百個裡面只挑出一個"],
+["0、1、2、3、4、5、6、8、9","遙遙無期","少了哪個數字？想想它的諧音"],
+["1、2、3、4、5","屈指可數","一隻手的手指就數得完"],
+["1 × 1 = 1","一成不變","「乘」和哪個字同音？乘完還是一樣"],
+["8、9 ≈ 10","八九不離十","8 和 9 都很接近 10"],
+["9999","萬無一失","離一萬，只差一個"],
+["9寸 + 1寸 = 1尺","得寸進尺","九寸加一寸，進位成一尺"],
+["124356789","顛三倒四","仔細看 3 和 4 的位置"],
+["23456789","缺衣少食","1 到 10，頭尾少了誰？想想諧音"],
+["1000 × 1000 = 100 × 100 × 100","千方百計","左邊是千的平方，右邊是百連乘來算"],
+["12345609","七零八落","7 和 8 呢？一個變成 0，一個不見了"],
+["9413","九死一生","用諧音把每個數字唸出來"],
+["十","縱橫交錯","看看這個字的筆畫方向"],
+["4、5、6、8、9","不管三七二十一","少了哪些數字？三、七、二……"],
+["0 + 0 = 0","一無所有","加來加去，還是什麼都沒有"],
+["π = 3.1415926535898","無窮無盡","圓周率的小數，有沒有盡頭？"],
+["0 + 0 = 1","無中生有","什麼都沒有，卻冒出了一個"],
+["{2|2}","合二為一","兩個二合起來，答案是 1"],
+["{1|2}","一分為二","一被分成了兩份"],
+["40 ÷ 6","陸續不斷","算算看，小數點後一直出現哪個數字？"],
+["1 : 1","不相上下","比數一樣，誰也不輸誰"],
+["0000","四大皆空","四個位子全是空的"],
+["3、6、9……","三六九等","每次多三，一級一級往上排"],
+["1 + 1 = 2","一舉兩得","做一件事，得到兩樣"],
+["10 × 10 = 100","十全十美","十乘十，剛好滿分一百"],
+["1<sup>n</sup>","始終如一","不管乘幾次，結果永遠是 1"],
+["{5|4}","四分五裂","分數線把 5 和 4 分開了"],
+["10 × 1000 = 10000","成千上萬","「乘」和哪個字同音？越乘越大"],
+["1 × 2 × 3","一而再，再而三","「二」聽起來像哪個字？"],
+["1 × 10 × 100","一傳十，十傳百","一個傳給十個，十個再傳給一百個"],
+["{1|3}，{1|4}","低三下四","3 和 4 都在分數線的哪裡？"],
+["1314","一生一世","用諧音唸唸看，常用來表白"],
+["1 ≠ 2","說一不二","一就是一，絕不是二"],
+["1 × 1 × 1 × 1 × 1 × 1 × 1 × 1 × 1 × 1 ……","千篇一律","一千遍都一樣，全是 1"],
+["AM 3、PM 4","朝三暮四","早上 3、晚上 4"],
+["{9|10}","十拿九穩","十次拿中九次"],
+["1000 → 10000","千變萬化","千「變」成萬"]
+];
+const N=D.length,$=s=>document.querySelector(s);
+const st=$('#stage'),body=$('#body'),arc=$('#arc'),tsec=$('#tsec'),C=2*Math.PI*44;
+arc.style.strokeDasharray=C;
+const S={sec:20,auto:true,half:false,ans:false,snd:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('numIdiomGame')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('numIdiomGame',JSON.stringify(S))}catch(e){}};
+let idx=-1,hint=false,ans=false,run=false,left=S.sec,endAt=0,lastW=0,raf=0,ac=null;
+const inQ=()=>idx>=0&&idx<N;
+
+const fmtQ=s=>s.replace(/\{([^|}]+)\|([^}]+)\}/g,'<span class="fr"><i>$1</i><i>$2</i></span>');
+const vlen=s=>s.replace(/<[^>]+>/g,'').replace(/\{([^|}]+)\|([^}]+)\}/g,(m,a,b)=>'xx'.repeat(Math.max(a.length,b.length))).replace(/\s/g,'').length;
+const qSize=s=>{const L=vlen(s);return L<=2?22:L<=4?16:L<=7?11.5:L<=10?8.6:L<=16?6.4:4.8};
+const isP=c=>/[，,、]/.test(c);
+const tiles=s=>{let i=0;return Array.from(s).map(c=>isP(c)?`<span class="pu">${c}</span>`:`<span class="tl" style="--i:${i++}"><span>${c}</span></span>`).join('')};
+const tN=s=>Array.from(s).reduce((n,c)=>n+(isP(c)?.5:1),0);
+
+function render(){
+  st.classList.toggle('showA',ans);
+  st.classList.toggle('notimer',!inQ()||S.sec<=0);
+  st.classList.remove('over','warn');
+  $('#bar').style.width=(idx<0?0:Math.min(idx+1,N)/N*100)+'%';
+  if(idx<0){
+    $('#qno').innerHTML='';
+    body.innerHTML=`<div class="ans" style="--n:5">${tiles('數字猜成語')}</div><p class="sub">看數字，猜一句成語</p><p class="go">共 ${N} 題　·　按 → 開始</p><p class="keys">→ 下一題　空白鍵 計時　H 提示　Enter 答案　F 全螢幕</p>`;
+  }else if(idx>=N){
+    $('#qno').innerHTML='';
+    body.innerHTML=`<div class="ans" style="--n:5">${tiles('全部答完')}</div><p class="sub">${N} 題全部完成，大家辛苦了！</p><p class="go">按 ← 回到上一題</p>`;
+  }else{
+    const [q]=D[idx];
+    $('#qno').innerHTML=`<span>第</span><b>${idx+1}</b><span>題</span><small>/ ${N}</small>`;
+    body.innerHTML=`<div class="q" style="--qs:${qSize(q)}cqw">${fmtQ(q)}</div><button class="hint" id="hintBtn"></button><div class="ans" id="ansBox"></div>`;
+    $('#hintBtn').onclick=()=>setHint(!hint);
+    setHint(hint,true);setAns(ans,true);
+  }
+  draw();updBtns();
+}
+function setHint(v,quiet){
+  if(!inQ())return;hint=v;const b=$('#hintBtn');
+  b.className='hint'+(v?' on':'');
+  b.innerHTML=v?`<b>提示</b>${D[idx][2]}`:'提示（按 H 顯示）';
+  updBtns();
+}
+function setAns(v,quiet){
+  if(!inQ())return;ans=v;const a=$('#ansBox'),t=D[idx][1];
+  st.classList.toggle('showA',v);
+  a.style.setProperty('--n',tN(t));
+  a.innerHTML=v?tiles(t):'';
+  if(v&&!quiet){beep(659,.15);beep(880,.3,.1)}
+  if(v&&run)pause();
+  updBtns();
+}
+function updBtns(){
+  $('#bPlay').textContent=run?'暫停計時':(left<=0?'再計一次':'開始計時');
+  $('#bAns').textContent=ans?'收起答案':'看答案';
+  $('#bHint').textContent=hint?'收起提示':'提示';
+  for(const id of ['#bPlay','#bReset','#bHint','#bAns'])$(id).disabled=!inQ();
+  $('#zPrevT').textContent=!inQ()?'上一題':ans?'收起答案':hint?'收起提示':'上一題';
+  $('#zNextT').textContent=idx<0?'開始':idx>=N?'':!hint&&!ans?'看提示':!ans?'看答案':idx===N-1?'結束':'下一題';
+  $('#zPrev').disabled=idx<0;$('#zNext').disabled=idx>=N;
+  $('#bPlay').disabled=$('#bReset').disabled=!inQ()||S.sec<=0;
+}
+function draw(){
+  if(S.sec<=0)return;
+  tsec.textContent=Math.ceil(left);
+  arc.style.strokeDashoffset=C*(1-left/S.sec);
+  st.classList.toggle('warn',inQ()&&left>0&&left<=5);
+}
+function resetT(){run=false;cancelAnimationFrame(raf);left=S.sec;st.classList.remove('over');draw();updBtns()}
+function startT(){
+  if(!inQ()||S.sec<=0)return;
+  if(left<=0){left=S.sec;st.classList.remove('over')}
+  endAt=performance.now()+left*1000;run=true;lastW=Math.ceil(left);updBtns();loop();
+}
+function pause(){run=false;cancelAnimationFrame(raf);updBtns()}
+function loop(){
+  if(!run)return;
+  left=Math.max(0,(endAt-performance.now())/1000);
+  const w=Math.ceil(left);
+  if(w!==lastW){if(w>0&&w<=3)beep(880,.08);lastW=w}
+  if(S.half&&!hint&&!ans&&left<=S.sec/2)setHint(true);
+  draw();
+  if(left<=0){
+    run=false;st.classList.add('over');
+    beep(523,.35,0,'triangle');beep(392,.55,.2,'triangle');
+    if(S.ans&&!ans)setTimeout(()=>{if(inQ()&&!ans)setAns(true)},900);
+    updBtns();return;
+  }
+  raf=requestAnimationFrame(loop);
+}
+function go(i){
+  i=Math.max(-1,Math.min(N,i));if(i===idx)return;
+  idx=i;hint=false;ans=false;run=false;cancelAnimationFrame(raf);left=S.sec;
+  render();
+  if(S.auto&&inQ()&&S.sec>0)startT();
+}
+function audio(){
+  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}
+  if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});
+  return ac;
+}
+function beep(f,d,t0=0,type='sine',v=.16){
+  if(!S.snd)return;const a=audio();if(!a)return;
+  try{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){}
+}
+const wrap=$('#wrap');
+const realFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const isFs=()=>!!realFs()||wrap.classList.contains('pseudo');
+function pseudo(v){wrap.classList.toggle('pseudo',v);document.documentElement.style.overflow=v?'hidden':'';fsLabel()}
+function fsLabel(){$('#bFs').textContent=isFs()?'離開全螢幕':'全螢幕'}
+function enterFs(){
+  const req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
+  const ok=document.fullscreenEnabled||document.webkitFullscreenEnabled;
+  if(!req||!ok)return pseudo(true);
+  try{const p=req.call(wrap);if(p&&p.catch)p.catch(()=>pseudo(true))}catch(e){pseudo(true)}
+}
+function exitFs(){
+  if(wrap.classList.contains('pseudo'))return pseudo(false);
+  const ex=document.exitFullscreen||document.webkitExitFullscreen;
+  try{const p=ex&&ex.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}
+}
+function fs(){isFs()?exitFs():enterFs()}
+document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
+$('#fsx').onclick=exitFs;
+const help=$('#help'),helpTxt=help.textContent;
+function note(t){help.textContent=t;help.style.color='var(--acc)';setTimeout(()=>{help.textContent=helpTxt;help.style.color=''},4000)}
+const grid=$('#grid'),gnums=$('#gnums');
+gnums.innerHTML=D.map(([q,a],i)=>`<button class="gi" data-i="${i}"><span class="gn">${i+1}</span><span class="gb"><span class="gq">${fmtQ(q)}</span><span class="ga">${a}</span></span></button>`).join('');
+$('#gShow').onchange=e=>$('#gcard').classList.toggle('showAll',e.target.checked);
+function openGrid(){
+  for(const b of gnums.children)b.classList.toggle('cur',+b.dataset.i===idx);
+  grid.classList.add('on');document.body.style.overflow='hidden';
+  const c=gnums.children[Math.max(idx,0)]||gnums.children[0];
+  c.focus({preventScroll:true});c.scrollIntoView({block:'center'});
+}
+const closeGrid=()=>{grid.classList.remove('on');document.body.style.overflow=''};
+gnums.onclick=e=>{const b=e.target.closest('.gi');if(b){closeGrid();go(+b.dataset.i)}};
+$('#gClose').onclick=closeGrid;
+grid.onclick=e=>{if(e.target===grid)closeGrid()};
+
+$('#bPrev').onclick=()=>go(idx-1);
+$('#bNext').onclick=()=>go(idx+1);
+$('#bPlay').onclick=()=>run?pause():startT();
+$('#bReset').onclick=()=>{resetT();if(S.auto)startT()};
+$('#bHint').onclick=()=>setHint(!hint);
+$('#bAns').onclick=()=>setAns(!ans);
+$('#bGrid').onclick=openGrid;
+const stepNext=()=>{audio();if(!inQ())return go(idx+1);if(!hint&&!ans)setHint(true);else if(!ans)setAns(true);else go(idx+1)};
+const stepPrev=()=>{if(!inQ())return go(idx-1);if(ans)setAns(false);else if(hint)setHint(false);else go(idx-1)};
+$('#zNext').onclick=stepNext;$('#zPrev').onclick=stepPrev;
+let tx=null,ty=0;
+st.addEventListener('touchstart',e=>{if(e.touches.length===1){tx=e.touches[0].clientX;ty=e.touches[0].clientY}else tx=null},{passive:true});
+st.addEventListener('touchend',e=>{
+  if(tx===null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?stepNext():stepPrev()}
+},{passive:true});
+if(matchMedia('(max-width:600px)').matches)$('#set').open=false;
+$('#bFs').onclick=fs;
+
+const oSec=$('#oSec'),oAuto=$('#oAuto'),oHalf=$('#oHalf'),oAns=$('#oAns'),oSnd=$('#oSnd');
+oSec.value=String(S.sec);oAuto.checked=S.auto;oHalf.checked=S.half;oAns.checked=S.ans;oSnd.checked=S.snd;
+oSec.onchange=()=>{S.sec=+oSec.value;save();resetT();render()};
+oAuto.onchange=()=>{S.auto=oAuto.checked;save()};
+oHalf.onchange=()=>{S.half=oHalf.checked;save()};
+oAns.onchange=()=>{S.ans=oAns.checked;save()};
+oSnd.onchange=()=>{S.snd=oSnd.checked;save();if(S.snd)beep(880,.12)};
+
+addEventListener('pointerdown',audio,{once:true});
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('select,input'))return;
+  const k=e.key;
+  if(grid.classList.contains('on')){if(k==='Escape'||k==='g'||k==='G')closeGrid();return}
+  if(k==='Escape'&&wrap.classList.contains('pseudo')){pseudo(false);return}
+  if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();audio();go(idx+1)}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(idx-1)}
+  else if(k===' '){e.preventDefault();audio();if(idx<0)go(0);else if(inQ())run?pause():startT()}
+  else if(k==='h'||k==='H')setHint(!hint);
+  else if(k==='Enter'||k==='a'||k==='A'){if(e.target.tagName==='BUTTON'&&k==='Enter')return;e.preventDefault();setAns(!ans)}
+  else if(k==='r'||k==='R'){resetT();if(S.auto)startT()}
+  else if(k==='f'||k==='F')fs();
+  else if(k==='g'||k==='G')openGrid();
+});
+render();
+}
+</script>
+</body>
+</html>
