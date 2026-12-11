@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>數字猜成語-職能治療師鄭凱文</title>
-<meta name="claude:search" content="A 16:9 classroom presentation game where each slide shows numbers or a short equation and players guess the Chinese idiom it stands for. The presenter moves between 50 questions with arrow keys, runs a countdown timer, reveals a hint and then the answer shown in Chinese writing-grid tiles. Clean white slide with a red accent, works full screen like a quiz show or PowerPoint game.">
+<meta name="claude:search" content="A 16:9 classroom presentation game where each slide shows numbers or a short equation and players guess the Chinese idiom it stands for. 48 questions are grouped into three levels, warm-up, intermediate and challenge, each opened by a level card. The presenter runs a countdown timer, reveals a hint and then the answer in Chinese writing-grid tiles, like a quiz show or PowerPoint game.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -36,7 +36,7 @@ button,select{font:inherit;color:inherit}
 .fsx:hover,.fsx:focus-visible{opacity:1}
 .wrap.pseudo .fsx{display:block}.wrap:fullscreen .fsx{display:block}
 .rot{display:none;margin:14px 16px 0;font-size:14px;color:var(--mut);text-align:center}
-@media (orientation:portrait) and (max-width:700px){.wrap.pseudo .rot{display:block}}
+@media (orientation:portrait) and (max-width:700px){.wrap.pseudo .rot{display:block}.wrap:fullscreen .rot{display:block}}
 .sbar{display:flex;align-items:center;justify-content:space-between;padding:2.4cqw 3.2cqw 0;min-height:11cqw}
 .qno{display:flex;align-items:baseline;gap:.5cqw;font-size:2.3cqw;font-weight:700}
 .qno b{font:700 4.2cqw/1 Lexend,sans-serif;color:var(--acc)}
@@ -70,6 +70,8 @@ button,select{font:inherit;color:inherit}
 .pu{font:700 calc(min(10.5cqw,calc(82cqw / var(--n)))*.6) "LXGW WenKai TC",serif;color:var(--mut)}
 @keyframes pop{from{opacity:0;transform:scale(.6)}}
 .sub{margin:0;font-size:2.8cqw;font-weight:500}
+.lvno{margin:0;font-size:3.2cqw;font-weight:900;color:var(--acc);letter-spacing:.2em}
+.lv .tl{--t:13cqw}
 .go{margin:0;font-size:1.9cqw;color:var(--mut)}
 .keys{position:absolute;bottom:2.6cqw;left:0;right:0;font-size:1.4cqw;color:var(--mut)}
 .prog{height:.6cqw;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
@@ -81,12 +83,13 @@ button,select{font:inherit;color:inherit}
 .nz em{font-style:normal;font-size:1.5cqw;color:var(--mut);background:var(--st);padding:.2cqw .8cqw;border-radius:99px}
 .nz:disabled{visibility:hidden}
 @media (hover:none){.nz{opacity:.55}}
+@container (max-width:640px){.nz em{display:none}.nz span{width:8cqw;height:8cqw}.nz svg{width:3.6cqw;height:3.6cqw}}
 </style>
 <div class="wrap" id="wrap">
   <div class="stage notimer" id="stage">
     <header class="sbar">
       <div class="qno" id="qno"></div>
-      <div class="tag">數字猜成語</div>
+      <div class="tag" id="tag">數字猜成語</div>
       <div class="timer"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="arc" id="arc" cx="50" cy="50" r="44"/></svg><b id="tsec"></b></div>
     </header>
     <main class="body" id="body"></main>
@@ -117,7 +120,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .row select{font-size:16px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--st)}
 .row input{width:18px;height:18px;accent-color:var(--acc)}
 .help{font-size:13px;color:var(--mut);margin:0}
-.grid{position:fixed;inset:0;background:rgba(10,14,20,.55);display:none;place-items:center;padding:16px;z-index:9}
+.grid{position:fixed;inset:0;background:rgba(10,14,20,.55);display:none;place-items:center;padding:16px;z-index:30}
 .grid.on{display:grid}
 .gcard{background:var(--st);border-radius:14px;width:min(860px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
 .ghead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
@@ -126,6 +129,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .ghead input{width:18px;height:18px;accent-color:var(--acc)}
 .x{min-height:40px;padding:0 14px;border:1px solid var(--line);background:none;border-radius:8px;cursor:pointer;font-size:15px}
 .glist{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-items:stretch;gap:10px}
+.gh{grid-column:1/-1;margin:10px 4px 2px;font-size:16px;color:var(--acc);display:flex;align-items:baseline;gap:10px}.gh small{font-size:13px;color:var(--mut);font-weight:400}.gh:first-child{margin-top:0}
 .gi{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);background:var(--st);border-radius:12px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
 .gi:hover{border-color:var(--mut)}
 .gi.cur{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
@@ -133,7 +137,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .gi.cur .gn{background:var(--acc);color:#fff}
 .gb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:4px}
 .gq{display:block;max-width:100%;font:600 17px/1.5 Lexend,"Noto Sans TC",sans-serif;overflow-wrap:anywhere}
-.gq .fr{font-size:.78em;line-height:1.15}
+.gq .fr{font-size:.95em;line-height:1.15}
 .ga{display:none;font:700 16px/1.3 "LXGW WenKai TC","Noto Sans TC",serif;background:var(--hl);color:var(--ink);padding:3px 12px;border-radius:99px;max-width:100%}
 .showAll .ga{display:inline-block}
 .ctl button,.sbtn,.x,.credit a,summary{touch-action:manipulation}
@@ -183,62 +187,65 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 <script>
 {
 const D=[
-["1、2、4、6、7、8、9、10","隔三差五","從 1 數到 10，少了哪兩個數字？"],
-["1 = 365","度日如年","一天，卻像一年那麼長"],
-["1、3、5、7、9","天下無雙","全是單數，找不到「雙」數"],
-["1、2、5、6、7、8、9","丟三落四","哪兩個數字不見了？"],
-["1 + 2 + 3","接二連三","數字一個接著一個加上去"],
-["333555","三五成群","三和五一群一群聚在一起"],
-["5、10","一五一十","一個五、一個十"],
-["{7|8}","七上八下","看看 7 和 8，誰在上、誰在下"],
-["3.5","不三不四","不是 3，也不是 4"],
-["3322","三三兩兩","把數字一個一個唸出來"],
-["0、2、4、6、8、10","無獨有偶","全是偶數，沒有單數"],
-["{1|100}","百里挑一","一百個裡面只挑出一個"],
-["0、1、2、3、4、5、6、8、9","遙遙無期","少了哪個數字？想想它的諧音"],
-["1、2、3、4、5","屈指可數","一隻手的手指就數得完"],
-["1 × 1 = 1","一成不變","「乘」和哪個字同音？乘完還是一樣"],
-["8、9 ≈ 10","八九不離十","8 和 9 都很接近 10"],
-["9999","萬無一失","離一萬，只差一個"],
-["9寸 + 1寸 = 1尺","得寸進尺","九寸加一寸，進位成一尺"],
-["124356789","顛三倒四","仔細看 3 和 4 的位置"],
-["23456789","缺衣少食","1 到 10，頭尾少了誰？想想諧音"],
-["1000 × 1000 = 100 × 100 × 100","千方百計","左邊是千的平方，右邊是百連乘來算"],
-["12345609","七零八落","7 和 8 呢？一個變成 0，一個不見了"],
-["9413","九死一生","用諧音把每個數字唸出來"],
-["十","縱橫交錯","看看這個字的筆畫方向"],
-["4、5、6、8、9","不管三七二十一","少了哪些數字？三、七、二……"],
-["0 + 0 = 0","一無所有","加來加去，還是什麼都沒有"],
-["π = 3.1415926535898","無窮無盡","圓周率的小數，有沒有盡頭？"],
-["0 + 0 = 1","無中生有","什麼都沒有，卻冒出了一個"],
-["{2|2}","合二為一","兩個二合起來，答案是 1"],
-["{1|2}","一分為二","一被分成了兩份"],
-["40 ÷ 6","陸續不斷","算算看，小數點後一直出現哪個數字？"],
-["1 : 1","不相上下","比數一樣，誰也不輸誰"],
-["0000","四大皆空","四個位子全是空的"],
-["3、6、9……","三六九等","每次多三，一級一級往上排"],
-["1 + 1 = 2","一舉兩得","做一件事，得到兩樣"],
-["10 × 10 = 100","十全十美","十乘十，剛好滿分一百"],
-["1<sup>n</sup>","始終如一","不管乘幾次，結果永遠是 1"],
-["{5|4}","四分五裂","分數線把 5 和 4 分開了"],
-["10 × 1000 = 10000","成千上萬","「乘」和哪個字同音？越乘越大"],
-["1 × 2 × 3","一而再，再而三","「二」聽起來像哪個字？"],
-["1 × 10 × 100","一傳十，十傳百","一個傳給十個，十個再傳給一百個"],
-["{1|3}，{1|4}","低三下四","3 和 4 都在分數線的哪裡？"],
-["1314","一生一世","用諧音唸唸看，常用來表白"],
-["1 ≠ 2","說一不二","一就是一，絕不是二"],
-["1 × 1 × 1 × 1 × 1 × 1 × 1 × 1 × 1 × 1 ……","千篇一律","一千遍都一樣，全是 1"],
-["AM 3、PM 4","朝三暮四","早上 3、晚上 4"],
-["{9|10}","十拿九穩","十次拿中九次"],
-["1000 → 10000","千變萬化","千「變」成萬"]
+["1314", "一生一世", "用諧音唸唸看，常用來表白"],
+["{7|8}", "七上八下", "看看 7 和 8，誰在上、誰在下"],
+["333555", "三五成群", "三和五一群一群聚在一起"],
+["3322", "三三兩兩", "把數字一個一個唸出來"],
+["1 + 2 + 3", "接二連三", "數字一個接著一個加上去"],
+["9999", "萬無一失", "離一萬，只差一個"],
+["1 = 365", "度日如年", "一天，卻像一年那麼長"],
+["{1|100}", "百里挑一", "一百個裡面只挑出一個"],
+["{9|10}", "十拿九穩", "十次拿中九次"],
+["8、9 ≈ 10", "八九不離十", "8 和 9 都很接近 10"],
+["3.5", "不三不四", "不是 3，也不是 4"],
+["1 : 1", "不相上下", "比數一樣，誰也不輸誰"],
+["0000", "四大皆空", "四個位子全是空的"],
+["0 + 0 = 0", "一無所有", "加來加去，還是什麼都沒有"],
+["10 × 10 = 100", "十全十美", "十乘十，剛好滿分一百"],
+["AM 3、PM 4", "朝三暮四", "早上 3、晚上 4"],
+["1、2、5、6、7、8、9", "丟三落四", "哪兩個數字不見了？"],
+["1、2、4、6、7、8、9、10", "隔三差五", "從 1 數到 10，少了哪兩個數字？"],
+["1、2、3、4、5", "屈指可數", "一隻手的手指就數得完"],
+["5、10", "一五一十", "一個五、一個十"],
+["1 ≠ 2", "說一不二", "一就是一，絕不是二"],
+["{1|2}", "一分為二", "一被分成了兩份"],
+["{2|2}", "合二為一", "兩個二合起來，答案是 1"],
+["{5|4}", "四分五裂", "分數線把 5 和 4 分開了"],
+["{1|3}，{1|4}", "低三下四", "3 和 4 都在分數線的哪裡？"],
+["9寸 + 1寸 = 1尺", "得寸進尺", "九寸加一寸，進位成一尺"],
+["π = 3.1415926535898", "無窮無盡", "圓周率的小數，有沒有盡頭？"],
+["0 + 0 = 1", "無中生有", "什麼都沒有，卻冒出了一個"],
+["1 + 1 = 2", "一舉兩得", "做一件事，得到兩樣"],
+["3、6、9……", "三六九等", "每次多三，一級一級往上排"],
+["124356789", "顛三倒四", "仔細看 3 和 4 的位置"],
+["12345609", "七零八落", "7 和 8 呢？一個變成 0，一個不見了"],
+["十", "縱橫交錯", "看看這個字的筆畫方向"],
+["1000 → 10000", "千變萬化", "千「變」成萬"],
+["1、3、5、7、9", "天下無雙", "全是單數，找不到「雙」數"],
+["0、2、4、6、8、10", "無獨有偶", "全是偶數，沒有單數"],
+["4、5、6、8、9", "不管三七二十一", "少了哪些數字？三、七、二……"],
+["9413", "九死一生", "用諧音把每個數字唸出來"],
+["1 × 10 × 100", "一傳十，十傳百", "一個傳給十個，十個再傳給一百個"],
+["1 × 1 × 1 × 1 × 1 × 1 × 1 × 1 × 1 × 1 ……", "千篇一律", "一千遍都一樣，全是 1"],
+["1 × 1 = 1", "一成不變", "「乘」和哪個字同音？乘完還是一樣"],
+["10 × 1000 = 10000", "成千上萬", "「乘」和哪個字同音？越乘越大"],
+["1 × 2 × 3", "一而再，再而三", "「二」聽起來像哪個字？"],
+["1<sup>n</sup>", "始終如一", "不管乘幾次，結果永遠是 1"],
+["1000 × 1000 = 100 × 100 × 100", "千方百計", "左邊是千的平方，右邊是百連乘來算"],
+["40 ÷ 6", "陸續不斷", "算算看，小數點後一直出現哪個數字？"],
+["23456789", "缺衣少食", "1 到 10，頭尾少了誰？想想諧音"],
+["0、1、2、3、4、5、6、8、9", "遙遙無期", "少了哪個數字？想想它的諧音"]
 ];
+const LV=[{"no": "第一關", "name": "暖身題", "start": 0, "count": 16}, {"no": "第二關", "name": "進階題", "start": 16, "count": 18}, {"no": "第三關", "name": "挑戰題", "start": 34, "count": 14}];
 const N=D.length,$=s=>document.querySelector(s);
 const st=$('#stage'),body=$('#body'),arc=$('#arc'),tsec=$('#tsec'),C=2*Math.PI*44;
 arc.style.strokeDasharray=C;
 const S={sec:20,auto:true,half:false,ans:false,snd:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('numIdiomGame')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('numIdiomGame',JSON.stringify(S))}catch(e){}};
-let idx=-1,hint=false,ans=false,run=false,left=S.sec,endAt=0,lastW=0,raf=0,ac=null;
+const SEQ=[{t:'cover'}];LV.forEach((l,k)=>{SEQ.push({t:'level',k});for(let i=l.start;i<l.start+l.count;i++)SEQ.push({t:'q',i})});SEQ.push({t:'end'});
+const lvOf=i=>LV.findIndex(l=>i>=l.start&&i<l.start+l.count);
+let pos=0,idx=-1,hint=false,ans=false,run=false,left=S.sec,endAt=0,lastW=0,raf=0,ac=null;
 const inQ=()=>idx>=0&&idx<N;
 
 const fmtQ=s=>s.replace(/\{([^|}]+)\|([^}]+)\}/g,'<span class="fr"><i>$1</i><i>$2</i></span>');
@@ -252,11 +259,18 @@ function render(){
   st.classList.toggle('showA',ans);
   st.classList.toggle('notimer',!inQ()||S.sec<=0);
   st.classList.remove('over','warn');
-  $('#bar').style.width=(idx<0?0:Math.min(idx+1,N)/N*100)+'%';
-  if(idx<0){
+  const cur=SEQ[pos];
+  const lk=cur.t==='level'?cur.k:cur.t==='q'?lvOf(cur.i):-1;
+  $('#tag').textContent=lk>=0?`${LV[lk].no}・${LV[lk].name}`:'數字猜成語';
+  $('#bar').style.width=(cur.t==='cover'?0:cur.t==='end'?100:cur.t==='level'?LV[cur.k].start/N*100:(idx+1)/N*100)+'%';
+  if(cur.t==='cover'){
     $('#qno').innerHTML='';
-    body.innerHTML=`<div class="ans" style="--n:5">${tiles('數字猜成語')}</div><p class="sub">看數字，猜一句成語</p><p class="go">共 ${N} 題　·　按 → 開始</p><p class="keys">→ 下一題　空白鍵 計時　H 提示　Enter 答案　F 全螢幕</p>`;
-  }else if(idx>=N){
+    body.innerHTML=`<div class="ans" style="--n:5">${tiles('數字猜成語')}</div><p class="sub">看數字，猜一句成語</p><p class="go">共 ${N} 題　·　分三關　·　按 → 開始</p><p class="keys">→ 下一題　空白鍵 計時　H 提示　Enter 答案　F 全螢幕</p>`;
+  }else if(cur.t==='level'){
+    const l=LV[cur.k];
+    $('#qno').innerHTML='';
+    body.innerHTML=`<p class="lvno">${l.no}</p><div class="ans lv" style="--n:3">${tiles(l.name)}</div><p class="go">共 ${l.count} 題（第 ${l.start+1}～${l.start+l.count} 題）　·　按 → 開始</p>`;
+  }else if(cur.t==='end'){
     $('#qno').innerHTML='';
     body.innerHTML=`<div class="ans" style="--n:5">${tiles('全部答完')}</div><p class="sub">${N} 題全部完成，大家辛苦了！</p><p class="go">按 ← 回到上一題</p>`;
   }else{
@@ -288,9 +302,9 @@ function updBtns(){
   $('#bAns').textContent=ans?'收起答案':'看答案';
   $('#bHint').textContent=hint?'收起提示':'提示';
   for(const id of ['#bPlay','#bReset','#bHint','#bAns'])$(id).disabled=!inQ();
-  $('#zPrevT').textContent=!inQ()?'上一題':ans?'收起答案':hint?'收起提示':'上一題';
-  $('#zNextT').textContent=idx<0?'開始':idx>=N?'':!hint&&!ans?'看提示':!ans?'看答案':idx===N-1?'結束':'下一題';
-  $('#zPrev').disabled=idx<0;$('#zNext').disabled=idx>=N;
+  $('#zPrevT').textContent=!inQ()?'上一頁':ans?'收起答案':hint?'收起提示':'上一頁';
+  $('#zNextT').textContent=!inQ()?(pos<SEQ.length-1?'開始':''):!hint&&!ans?'看提示':!ans?'看答案':SEQ[pos+1].t==='q'?'下一題':SEQ[pos+1].t==='level'?'下一關':'結束';
+  $('#zPrev').disabled=pos<=0;$('#zNext').disabled=pos>=SEQ.length-1;
   $('#bPlay').disabled=$('#bReset').disabled=!inQ()||S.sec<=0;
 }
 function draw(){
@@ -321,9 +335,10 @@ function loop(){
   }
   raf=requestAnimationFrame(loop);
 }
-function go(i){
-  i=Math.max(-1,Math.min(N,i));if(i===idx)return;
-  idx=i;hint=false;ans=false;run=false;cancelAnimationFrame(raf);left=S.sec;
+function go(i){goPos(SEQ.findIndex(x=>x.t==='q'&&x.i===i))}
+function goPos(p){
+  p=Math.max(0,Math.min(SEQ.length-1,p));if(p===pos)return;
+  pos=p;const c=SEQ[p];idx=c.t==='q'?c.i:c.t==='end'?N:-1;hint=false;ans=false;run=false;cancelAnimationFrame(raf);left=S.sec;
   render();
   if(S.auto&&inQ()&&S.sec>0)startT();
 }
@@ -360,12 +375,12 @@ $('#fsx').onclick=exitFs;
 const help=$('#help'),helpTxt=help.textContent;
 function note(t){help.textContent=t;help.style.color='var(--acc)';setTimeout(()=>{help.textContent=helpTxt;help.style.color=''},4000)}
 const grid=$('#grid'),gnums=$('#gnums');
-gnums.innerHTML=D.map(([q,a],i)=>`<button class="gi" data-i="${i}"><span class="gn">${i+1}</span><span class="gb"><span class="gq">${fmtQ(q)}</span><span class="ga">${a}</span></span></button>`).join('');
+gnums.innerHTML=LV.map(l=>`<h3 class="gh">${l.no}・${l.name}<small>${l.count} 題</small></h3>`+D.slice(l.start,l.start+l.count).map(([q,a],j)=>{const i=l.start+j;return `<button class="gi" data-i="${i}"><span class="gn">${i+1}</span><span class="gb"><span class="gq">${fmtQ(q)}</span><span class="ga">${a}</span></span></button>`}).join('')).join('');
 $('#gShow').onchange=e=>$('#gcard').classList.toggle('showAll',e.target.checked);
 function openGrid(){
-  for(const b of gnums.children)b.classList.toggle('cur',+b.dataset.i===idx);
+  for(const b of gnums.querySelectorAll('.gi'))b.classList.toggle('cur',+b.dataset.i===idx);
   grid.classList.add('on');document.body.style.overflow='hidden';
-  const c=gnums.children[Math.max(idx,0)]||gnums.children[0];
+  const bs=gnums.querySelectorAll('.gi'),c=bs[Math.max(idx,0)]||bs[0];
   c.focus({preventScroll:true});c.scrollIntoView({block:'center'});
 }
 const closeGrid=()=>{grid.classList.remove('on');document.body.style.overflow=''};
@@ -373,15 +388,15 @@ gnums.onclick=e=>{const b=e.target.closest('.gi');if(b){closeGrid();go(+b.datase
 $('#gClose').onclick=closeGrid;
 grid.onclick=e=>{if(e.target===grid)closeGrid()};
 
-$('#bPrev').onclick=()=>go(idx-1);
-$('#bNext').onclick=()=>go(idx+1);
+$('#bPrev').onclick=()=>goPos(pos-1);
+$('#bNext').onclick=()=>goPos(pos+1);
 $('#bPlay').onclick=()=>run?pause():startT();
 $('#bReset').onclick=()=>{resetT();if(S.auto)startT()};
 $('#bHint').onclick=()=>setHint(!hint);
 $('#bAns').onclick=()=>setAns(!ans);
 $('#bGrid').onclick=openGrid;
-const stepNext=()=>{audio();if(!inQ())return go(idx+1);if(!hint&&!ans)setHint(true);else if(!ans)setAns(true);else go(idx+1)};
-const stepPrev=()=>{if(!inQ())return go(idx-1);if(ans)setAns(false);else if(hint)setHint(false);else go(idx-1)};
+const stepNext=()=>{audio();if(!inQ())return goPos(pos+1);if(!hint&&!ans)setHint(true);else if(!ans)setAns(true);else goPos(pos+1)};
+const stepPrev=()=>{if(!inQ())return goPos(pos-1);if(ans)setAns(false);else if(hint)setHint(false);else goPos(pos-1)};
 $('#zNext').onclick=stepNext;$('#zPrev').onclick=stepPrev;
 let tx=null,ty=0;
 st.addEventListener('touchstart',e=>{if(e.touches.length===1){tx=e.touches[0].clientX;ty=e.touches[0].clientY}else tx=null},{passive:true});
@@ -406,9 +421,9 @@ addEventListener('keydown',e=>{
   const k=e.key;
   if(grid.classList.contains('on')){if(k==='Escape'||k==='g'||k==='G')closeGrid();return}
   if(k==='Escape'&&wrap.classList.contains('pseudo')){pseudo(false);return}
-  if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();audio();go(idx+1)}
-  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(idx-1)}
-  else if(k===' '){e.preventDefault();audio();if(idx<0)go(0);else if(inQ())run?pause():startT()}
+  if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();audio();goPos(pos+1)}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();goPos(pos-1)}
+  else if(k===' '){e.preventDefault();audio();if(!inQ())goPos(pos+1);else run?pause():startT()}
   else if(k==='h'||k==='H')setHint(!hint);
   else if(k==='Enter'||k==='a'||k==='A'){if(e.target.tagName==='BUTTON'&&k==='Enter')return;e.preventDefault();setAns(!ans)}
   else if(k==='r'||k==='R'){resetT();if(S.auto)startT()}
