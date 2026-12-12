@@ -25,7 +25,7 @@ button,select{font:inherit;color:inherit}
 
 <style>
 .wrap{display:flex;flex-direction:column;align-items:center;padding:16px max(3vw,10px) 0}
-.stage{position:relative;width:min(100%,max(340px,calc((100vh - 220px)*16/9)));width:min(100%,max(340px,calc((100svh - 220px)*16/9)));aspect-ratio:16/9;background:var(--st);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 14px 40px -14px rgba(20,30,50,.25);container-type:size;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.stage{position:relative;width:min(100%,max(320px,calc((100vh - 220px)*16/9)));width:min(100%,max(320px,calc((100svh - 220px)*16/9)));aspect-ratio:16/9;background:var(--st);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 14px 40px -14px rgba(20,30,50,.25);container-type:size;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .wrap.pseudo{position:fixed;inset:0;z-index:20;padding:0;background:var(--st);justify-content:center}
 .wrap:fullscreen{padding:0;background:var(--st);justify-content:center}
 .wrap:-webkit-full-screen{padding:0;background:var(--st);justify-content:center;width:100%;height:100%}
@@ -38,10 +38,10 @@ button,select{font:inherit;color:inherit}
 .rot{display:none;margin:14px 16px 0;font-size:14px;color:var(--mut);text-align:center}
 @media (orientation:portrait) and (max-width:700px){.wrap.pseudo .rot{display:block}.wrap:fullscreen .rot{display:block}}
 .sbar{display:flex;align-items:center;justify-content:space-between;padding:2.4cqw 3.2cqw 0;min-height:11cqw}
-.qno{display:flex;align-items:baseline;gap:.5cqw;font-size:2.3cqw;font-weight:700}
-.qno b{font:700 4.2cqw/1 Lexend,sans-serif;color:var(--acc)}
-.qno small{font:500 1.8cqw Lexend,sans-serif;color:var(--mut);margin-left:.6cqw}
-.tag{position:absolute;left:50%;top:3.6cqw;transform:translateX(-50%);font-size:1.7cqw;color:var(--mut);letter-spacing:.2em}
+.qno{display:flex;align-items:baseline;gap:.5cqw;font-size:max(2.3cqw,11px);font-weight:700}
+.qno b{font:700 max(4.2cqw,18px)/1 Lexend,sans-serif;color:var(--acc)}
+.qno small{font:500 max(1.8cqw,10px) Lexend,sans-serif;color:var(--mut);margin-left:.6cqw}
+.tag{position:absolute;left:50%;top:3.6cqw;transform:translateX(-50%);font-size:max(1.7cqw,10px);color:var(--mut);letter-spacing:.2em;white-space:nowrap}
 .timer{position:relative;width:8.6cqw;height:8.6cqw}
 .timer svg{width:100%;height:100%;transform:rotate(-90deg)}
 .timer circle{fill:none;stroke-width:7}
@@ -58,7 +58,7 @@ button,select{font:inherit;color:inherit}
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.72em;line-height:1.08;margin:0 .12em}
 .fr i{font-style:normal;padding:0 .18em}.fr i+i{border-top:.07em solid currentColor}
 .q sup{font-size:.5em}
-.hint{touch-action:manipulation;font-size:2.2cqw;padding:1cqw 2.6cqw;border-radius:99px;border:2px dashed var(--line);background:none;color:var(--mut);cursor:pointer}
+.hint{touch-action:manipulation;font-size:max(2.2cqw,12px);padding:1cqw 2.6cqw;border-radius:99px;border:2px dashed var(--line);background:none;color:var(--mut);cursor:pointer}
 .hint.on{border-color:transparent;background:var(--hl);color:var(--ink)}
 .hint.on b{color:var(--acc);margin-right:1cqw}
 .ans{display:flex;gap:1.1cqw;align-items:center;justify-content:center}
@@ -69,10 +69,10 @@ button,select{font:inherit;color:inherit}
 .tl span{position:relative}
 .pu{font:700 calc(min(10.5cqw,calc(82cqw / var(--n)))*.6) "LXGW WenKai TC",serif;color:var(--mut)}
 @keyframes pop{from{opacity:0;transform:scale(.6)}}
-.sub{margin:0;font-size:2.8cqw;font-weight:500}
-.lvno{margin:0;font-size:3.2cqw;font-weight:900;color:var(--acc);letter-spacing:.2em}
+.sub{margin:0;font-size:max(2.8cqw,14px);font-weight:500}
+.lvno{margin:0;font-size:max(3.2cqw,15px);font-weight:900;color:var(--acc);letter-spacing:.2em}
 .lv .tl{--t:13cqw}
-.go{margin:0;font-size:1.9cqw;color:var(--mut)}
+.go{margin:0;font-size:max(1.9cqw,11px);color:var(--mut)}
 .keys{position:absolute;bottom:2.6cqw;left:0;right:0;font-size:1.4cqw;color:var(--mut)}
 .prog{height:.6cqw;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
 .nz{touch-action:manipulation;position:absolute;top:12cqw;bottom:1.5cqw;width:13cqw;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8cqw;color:var(--ink);opacity:0;transition:opacity .25s}
@@ -83,7 +83,7 @@ button,select{font:inherit;color:inherit}
 .nz em{font-style:normal;font-size:1.5cqw;color:var(--mut);background:var(--st);padding:.2cqw .8cqw;border-radius:99px}
 .nz:disabled{visibility:hidden}
 @media (hover:none){.nz{opacity:.55}}
-@container (max-width:640px){.nz em{display:none}.nz span{width:8cqw;height:8cqw}.nz svg{width:3.6cqw;height:3.6cqw}}
+@container (max-width:640px){.keys{display:none}.nz em{display:none}.nz span{width:8cqw;height:8cqw}.nz svg{width:3.6cqw;height:3.6cqw}}
 </style>
 <div class="wrap" id="wrap">
   <div class="stage notimer" id="stage">
@@ -103,7 +103,7 @@ button,select{font:inherit;color:inherit}
 
 <style>
 .ctl{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr;gap:10px;width:min(760px,100%);margin:0 auto;padding:16px max(3vw,10px) 8px}
-.ctl button,.sbtn{min-height:52px;padding:0 14px;border:1px solid var(--line);background:var(--st);border-radius:12px;cursor:pointer;font-size:17px;font-weight:500}
+.ctl button,.sbtn{white-space:nowrap;min-height:52px;padding:0 14px;border:1px solid var(--line);background:var(--st);border-radius:12px;cursor:pointer;font-size:17px;font-weight:500}
 .ctl button:hover,.sbtn:hover{border-color:var(--mut)}
 .ctl button:disabled,.sbtn:disabled{opacity:.4;cursor:default}
 .ctl .pri{background:var(--ink);color:var(--st);border-color:var(--ink)}
@@ -143,6 +143,34 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .ctl button,.sbtn,.x,.credit a,summary{touch-action:manipulation}
 @media(max-width:600px){.ctl{grid-template-columns:1fr 1fr}.row h3{width:100%}.grid{padding:0}.gcard{width:100%;height:100%;max-height:none;border-radius:0}.glist{grid-template-columns:minmax(0,1fr)}}
 @media(hover:none){.help{display:none}}
+/* 手機、平板直拿：畫面改成 4:5，字和田字格放大 */
+@media (max-width:1024px) and (orientation:portrait){
+.wrap{padding:10px 8px 0}.rot{display:none!important}
+.stage,.wrap.pseudo .stage{aspect-ratio:4/5;border-radius:10px}
+.wrap.pseudo .stage{width:min(100vw,calc(100dvh*4/5));border-radius:0}
+.sbar{min-height:17cqw;padding:4cqw 4.5cqw 0}
+.qno{font-size:4cqw}.qno b{font-size:8cqw}.qno small{font-size:3.2cqw}
+.tag{top:5.2cqw;font-size:3cqw}
+.timer{width:14cqw;height:14cqw}.timer b{font-size:5.4cqw}
+.body{gap:5cqw;padding:0 5cqw 4cqw}
+.q{font-size:calc(var(--qs)*1.45)}.showA .q{font-size:calc(var(--qs)*.85)}
+.hint{font-size:3.8cqw;padding:2cqw 4.5cqw}
+.tl{--t:min(18cqw,calc(86cqw / var(--n)))}.pu{font-size:calc(min(18cqw,calc(86cqw / var(--n)))*.6)}
+.lv .tl{--t:21cqw}.lvno{font-size:6cqw}.sub{font-size:5cqw}.go{font-size:3.6cqw}
+.nz{top:18cqw;width:15cqw}
+.prog{height:1.2cqw}}
+/* 手機橫拿：遊戲畫面依高度放到最大，四個按鈕排在右側一直列 */
+@media (orientation:landscape) and (max-height:520px){
+body{display:grid;grid-template-columns:auto 132px;justify-content:center;align-items:start;column-gap:10px}
+.wrap{grid-column:1;padding:6px 0 0;align-items:flex-end}
+.wrap:not(.pseudo) .stage{width:min(calc(100vw - 170px),calc((100vh - 12px)*16/9));width:min(calc(100vw - 170px),calc((100svh - 12px)*16/9))}
+.ctl{grid-column:2;grid-row:1;align-self:stretch;display:flex;flex-direction:column;width:auto;margin:0;padding:6px 0 0;gap:8px}
+.ctl button{flex:1;min-height:44px;font-size:16px;padding:0 8px}
+.set,.credit{grid-column:1/-1}
+.set{width:auto;margin:12px 0 24px}}
+/* 平板：按鈕再大一點，方便手指點 */
+@media (min-width:601px) and (max-width:1100px) and (min-height:521px) and (hover:none){.ctl button{min-height:56px;font-size:18px}}
+
 </style>
 <nav class="ctl" aria-label="主要操作">
   <button id="bPrev">‹ 上一題</button>
